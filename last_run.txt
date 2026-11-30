@@ -1,1 +1,1 @@
-2026-11-30 20:29 Prague, run 38 (push)
+2026-11-30 20:33 Prague, run 39 (workflow_dispatch)
