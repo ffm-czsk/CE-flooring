@@ -182,7 +182,7 @@ const CONFIG={
   incentiveDivisor:10,   /* the sheet's incentive value / 10 = reward in CZK */
   outlierRatio:2,maxDiscount:60,highDiscountNote:35
 };
-const NB=' ';
+const NB='\u00a0';
 const fmtInt=n=>n==null?'—':Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,NB);
 const fmtNum=n=>n==null?'—':Number.isInteger(Math.round(n*10)/10)?fmtInt(n):(n<0?'−':'')+fmtInt(Math.floor(Math.abs(n)))+','+Math.round(Math.abs(n)*10)%10;
 const fmtKc=n=>n==null?'—':fmtNum(n)+NB+'Kč';

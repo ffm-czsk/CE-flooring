@@ -3,8 +3,9 @@
 Web **CE Flooring** sdružuje reporty Samsung flooringu v prodejnách DATART pro tým Cheil / FFM:
 - **DA Flooring** (`reports/da/`, hotový): týdenní report dostupnosti 4 prioritních modelů Samsung
   (lednice + pračky/sušičky) v 8 prodejnách. Název, podoba a názvosloví DA stránky se nemění.
-- **TV Flooring** (`reports/tv/`, připravuje se): data zatím nejsou, přibudou na dalším listu sheetu. Postup v
-  `reports/tv/README.md`; mechaniku a logiku TV je potřeba nejdřív dohodnout s uživatelem.
+- **TV Flooring** (`reports/tv/`, list `TV_flooring`, ve schvalování): týdenní vývoj cen a incentiv TV za celý DATART
+  (bez prodejen). Stránka je postavená na `/tv/`, ale v rozcestníku zatím není (`"listed": false` v `reports.json`);
+  po schválení uživatelem nastav `"listed": true` → kořen webu se změní na rozcestník DA / TV.
 
 Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen zůstávají česky.
 
@@ -59,6 +60,18 @@ Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen z�
 - Bez žlutých vlaječek a bez červených stavových bublin v panelu signálů. Sekce „Data notes“ byla odstraněna.
 - Vzhled: tmavý design, oranžový akcent, loga Samsung + Cheil (bílé PNG v `assets/`) vpravo nahoře, 24 px.
 - Čísla: mezera pro tisíce, desetinná čárka.
+
+## TV Flooring: pravidla dohodnutá s uživatelem
+- Sloupce: `Brand, SKU, Week, Orig price, Promo price, Incentive`; týden je číslo (41 → W41). Žádné prodejny.
+- **Prázdný řádek = produkt v tom týdnu fyzicky nebyl.** V daném týdnu se ukazují a počítají jen přítomné modely.
+- Incentiva / 10 = Kč (jako DA). Číslo se čte i z textu typu „304 !!!!“.
+- Samsung je hlavní, ale srovnání musí být férové, ne „za každou cenu o Samsungu“: karty vždy Samsung vs konkurence
+  stejnou metrikou, relativně (% ceny, podíl modelů), signály ukazují pohyby všech značek.
+- 3 karty: incentiva v % ceny na regále (medián, + medián v Kč), podíl modelů v akci + medián akční slevy,
+  pohyby proti minulému týdnu (kolik modelů změnilo cenu/incentivu, ▲▼). Cena na regále = akční, jinak původní.
+- Tabulka modelů: značky (Samsung nahoře), úhlopříčka, týdny (max 8) s cenou a incentivou, ▲▼ změna, – = nebyl;
+  přepínač Price + incentive / Price / Incentive, filtr značka, úhlopříčka, „Changed this week“; klik = graf vývoje.
+- Panel „What matters this week“: největší změny incentiv a cen (všechny značky, Samsung oranžově), in/out of store.
 
 ## PowerPoint shrnutí (`ppt/`)
 Schválená šablona prezentace obsahuje data klienta, proto **není v repozitáři**; vyžádej si od uživatele poslední

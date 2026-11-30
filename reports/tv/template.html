@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>TV Flooring · DATART</title>
+<style>
+/* Overview (one screen, no scrolling) and Store by store (separate view). Samsung only on the overview. */
+:root{--bg:#0a0d14;--panel:#121b2b;--panel2:#192438;--line:#253249;--line2:#223047;--fg:#e9edf5;--muted:#94a3b8;--muted2:#8fa0b7;--orange:#ff9b49;--orange-d:#f58a35;--ok:#5ce1b2;--ok-bg:#123c34;--bad:#ff8e93;--bad-bg:#4a252b;--warn:#f9c76d;--warn-bg:#453a20;--unk:#9baac0;--unk-bg:#283246;--font:Inter,"Segoe UI",Arial,sans-serif;color-scheme:dark;font-family:var(--font);color:var(--fg);background:var(--bg);font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:1500px;margin:0 auto;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+#app{min-height:100vh;display:flex;flex-direction:column}
+body.ov #app{height:100vh}
+.eyebrow{color:var(--muted2);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:14px}
+.top h1{font-size:30px;margin:6px 0 2px;letter-spacing:-1px}
+.muted{color:var(--muted)}.orange{color:var(--orange)}
+.updated{font-size:12px;color:var(--muted2);margin-top:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wkSeg button.pill.active{background:#5a3519;border-color:var(--orange-d);color:#ffd2ad;font-weight:800}
+#wkSeg button.pill:not(.active){background:#1b2940}
+button.pill.refresh{padding:3px 10px;font-size:12px}
+button.pill.refresh:disabled{opacity:.6;cursor:wait}
+.topright{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:14px}
+.logos{display:flex;align-items:center;gap:28px}
+.logos img{height:20px;width:auto;display:block;opacity:.95}
+.top .logos{gap:30px}.top .logos img{height:24px}
+.navrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg .lbl{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-right:4px}
+button.pill,a.pill{background:#1b2940;border:1px solid #34455e;border-radius:9px;color:#d5e3f4;padding:7px 13px;cursor:pointer;font:inherit;font-size:13px;text-decoration:none;display:inline-block}
+button.pill:hover,a.pill:hover{border-color:var(--orange)}
+button.pill.active,a.pill.active{background:var(--orange-d);color:#161b24;border-color:var(--orange-d);font-weight:800}
+.tabs a.pill{padding:8px 16px;font-weight:700}
+a.pill.nav{padding:10px 20px;font-size:14px;font-weight:800;background:#263856;border:1px solid #5b7398;color:#fff}
+a.pill.nav.active{background:var(--orange-d);border-color:var(--orange-d);color:#161b24}
+a.pill.comp{border:2px solid var(--orange);color:var(--orange);font-weight:800}a.pill.comp.active{color:#161b24}
+button.pill.na{opacity:.5}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0}
+/* ---- overview ---- */
+#v-overview{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;padding-bottom:22px}
+.metrics{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.4fr);gap:18px}
+.metric{padding:16px 22px}
+.metric .k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted2)}
+.metric b.v{display:flex;align-items:baseline;gap:10px;font-size:32px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.metric b .tr{font-size:12px;font-weight:700}
+.metric small{color:#9dadc2;display:block;font-size:12.5px}
+.incs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.inc .sku{font-size:12px;font-weight:800;color:#dbe6f3;letter-spacing:.3px}
+.inc .val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.inc .val.none{color:var(--unk)}
+.up{color:var(--ok)}.dn{color:var(--bad)}.flat{color:var(--unk)}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:18px}
+.main>.panel{display:flex;flex-direction:column;min-height:0;padding:18px 22px}
+.panel h2{font-size:17px;margin:0 0 4px}
+.sub{font-size:12.5px;color:var(--muted2);margin-bottom:12px}
+.fill{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:#8ea0b7;font-size:10.5px;text-align:left;letter-spacing:.5px;text-transform:uppercase;background:var(--panel2);padding:10px;white-space:nowrap;font-weight:700}
+td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+#matrix th{color:#f1f5fb;font-size:12px;font-weight:800;text-transform:none;letter-spacing:.3px;text-align:center;background:#1d2a42}
+#matrix th:first-child{text-align:left}
+#matrix td{padding:4px 6px;text-align:center}
+#matrix td:first-child{text-align:left}
+.storelink{color:#f4f7fb;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;border-bottom:1px dashed #4a5d7a}
+.storelink:hover{color:var(--orange);border-color:var(--orange)}
+.natag{font-size:10px;font-weight:800;color:var(--unk);background:var(--unk-bg);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.cell{display:grid;place-items:center;width:100%;min-height:32px;border-radius:8px;font-weight:900;border:0;cursor:pointer;font-family:inherit;font-size:15px}
+.cell:hover,.cell.sel{outline:2px solid var(--orange)}
+#matrix{table-layout:fixed}#matrix th:first-child,#matrix td:first-child{width:22%}
+.detailbox{margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:12px;font-size:13px;line-height:1.6;color:#c3cfdf}
+.detailbox .vr{padding:6px 0;border-top:1px solid var(--line2)}.detailbox .vr:first-of-type{border-top:0}
+.s-ok{background:var(--ok-bg);color:var(--ok)}.s-bad{background:var(--bad-bg);color:var(--bad)}
+.s-warn{background:var(--warn-bg);color:var(--warn)}.s-unk{background:var(--unk-bg);color:var(--unk)}
+#matrix .s-ok,.legend .s-ok{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px #1f6b55}#matrix .s-bad,.legend .s-bad{background:var(--bad-bg);color:var(--bad);box-shadow:inset 0 0 0 1px #7a3a44}
+#matrix .s-warn,.legend .s-warn{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px #7a6430}#matrix .s-unk,.legend .s-unk{background:var(--unk-bg);color:var(--unk);box-shadow:inset 0 0 0 1px #3d4a62}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;font-weight:650;color:#e6edf6;margin-top:12px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;background:#25354a;font-size:11.5px;color:#c8d6e7;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.unk{background:var(--unk-bg);color:var(--unk)}
+.cz{color:#ffd1b8}
+.sig h3{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin:4px 0 6px;display:flex;justify-content:space-between}
+.sig h3 .n{color:var(--bad);font-size:13px}
+.item{padding:10px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.item:last-child{border-bottom:0}
+.item .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .hd a{color:#f4f7fb;font-weight:800;text-decoration:none}.item .hd a:hover{color:var(--orange)}
+.item .sk{color:#c9d6e6;font-weight:650}
+.item .since{margin-left:auto;font-size:11.5px;color:var(--muted2)}
+.item p{margin:4px 0 0;line-height:1.5}
+.item p.none{color:var(--muted2);font-style:italic}
+.sig .block+.block{margin-top:14px}
+.sig .line{font-size:13px;color:#b6c3d6}
+/* ---- store by store ---- */
+#v-stores{padding-bottom:60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.tabs .sep{width:1px;background:var(--line);margin:0 6px}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.shead h2{font-size:24px;margin:0}
+.prio{display:flex;gap:10px;flex-wrap:wrap}
+.prio .chip{font-size:12px;padding:5px 10px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+.controls input,.controls select{background:var(--panel2);color:#eaf0f7;border:1px solid #33425b;border-radius:9px;padding:9px 12px;min-width:170px;font:inherit;font-size:13px}
+.tbl{padding:6px 14px 14px}
+.tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.cat td{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);padding:14px 10px 6px;border-bottom:0}
+.tbl tr.pri td:first-child{border-left:3px solid var(--orange)}
+.note{max-width:380px;line-height:1.5}
+.flag{color:var(--warn);cursor:help;font-weight:800}
+.hl{color:var(--orange);font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.hcard{padding:16px 20px}
+.hcard .k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted2)}
+.hcard .v{font-size:26px;font-weight:800;color:var(--orange);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.hcard .d{font-size:13px;color:#c3cfdf}
+.tiny{font-size:12px;color:#9dadc2}
+#tip{position:fixed;z-index:50;max-width:380px;background:#0e1626;border:1px solid #34455e;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;box-shadow:0 8px 30px #000a;pointer-events:none;display:none}
+#tip .vr{padding:6px 0;border-top:1px solid var(--line2)}
+/* ---- lock ---- */
+#lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lockbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:36px 40px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+.lockbox .logos{margin-bottom:18px}
+.lockbox h1{margin:0;font-size:28px;letter-spacing:-.5px}.lockbox p{margin:0 0 10px}
+.lockbox .lbl{font-size:11px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px}
+.lockbox input{background:var(--panel2);color:var(--fg);border:1px solid #33425b;border-radius:9px;padding:12px;font:inherit}
+.lockbox button{padding:11px 14px;margin-top:6px}
+.lockerr{color:var(--bad);font-size:13px;min-height:20px}
+@media(max-height:860px){.top{padding-top:14px;padding-bottom:10px}.top h1{font-size:26px}.top .logos img{height:21px}.metric{padding:12px 20px}.metric b.v{font-size:26px;margin:2px 0}.inc .val{font-size:22px}.incs{margin-top:4px}#v-overview{gap:14px;padding-bottom:14px}.main>.panel{padding:14px 20px}.cell{min-height:26px}#matrix td{padding:3px 6px}#matrix th{padding:8px 4px;font-size:11px}.legend{margin-top:8px}.sub{margin-bottom:8px}}
+@media(max-width:1100px),(max-height:640px){body.ov #app{height:auto}.main{grid-template-columns:1fr}.fill{overflow:visible}#matrix{height:auto}}
+@media(max-width:800px){.metrics{grid-template-columns:1fr}.incs{grid-template-columns:repeat(2,1fr)}.highlights{grid-template-columns:1fr}.topright{align-items:flex-start}.navrow{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- TV ---- */
+.metrics.tv{grid-template-columns:repeat(3,1fr)}
+#v-overview .main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.cmp .who{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--muted2);text-transform:uppercase}
+.cmp .who.sam{color:var(--orange)}
+.cmp .big{white-space:nowrap;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+.cmp .big .tr{font-size:11.5px;font-weight:700}
+.cmp small{display:block;color:#9dadc2;font-size:12px;margin-top:2px}
+.cmp small .tr{font-weight:700}
+.tvctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tvctl select,.tvctl input{background:var(--panel2);color:#eaf0f7;border:1px solid #33425b;border-radius:9px;padding:7px 10px;font:inherit;font-size:13px}
+.tvctl label{font-size:13px;color:#c3cfdf;display:flex;gap:6px;align-items:center;cursor:pointer}
+.tvctl input[type=checkbox]{accent-color:var(--orange)}
+.viewsw{display:flex;gap:4px}
+.viewsw button{padding:6px 11px;font-size:12px}
+#models{font-size:12px;border-collapse:separate;border-spacing:0}
+#models th{position:sticky;top:0;z-index:2;text-align:right;padding:8px 6px}
+#models th:nth-child(-n+2){text-align:left}
+#models td{padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;border-bottom:1px solid var(--line2)}
+#models td:nth-child(-n+2){text-align:left}
+#models tr.brand td{background:#16223a;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);text-align:left;padding:9px 8px}
+#models tr.brand.sam td{color:var(--orange)}
+#models tr.m{cursor:pointer}
+#models tr.m:hover td{background:#17233a}
+#models tr.m.open td{background:#1a2740}
+#models td.sel{background:#1b2a43}
+#models .sku{font-weight:700;color:#eef3f9}
+#models .sz{color:var(--muted2)}
+#models .v{display:block}
+#models .s{display:block;font-size:11px;color:var(--muted2)}
+#models .off{color:#53627a}
+#models .was{text-decoration:line-through;color:#6f7f97;font-size:10.5px;margin-right:4px}
+.ch{font-size:10px;font-weight:800;margin-left:3px}
+.ch.u{color:var(--ok)}.ch.d{color:var(--bad)}.ch.p{color:var(--orange)}
+#models tr.det td{background:#101828;text-align:left;padding:12px 14px}
+.det svg{display:block;width:100%;max-width:760px;height:150px}
+.det .lg{display:flex;gap:16px;font-size:12px;color:#c3cfdf;margin-top:6px}
+.det .lg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:3px;margin-right:6px}
+.item .b{font-weight:800;color:#f4f7fb}.item .b.sam{color:var(--orange)}
+.item .mv{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:1100px){.metrics.tv{grid-template-columns:1fr}}
+</style>
+<body>
+<div id="lock" hidden><form class="lockbox" id="lockForm" autocomplete="off">
+<div class="logos"><img src="assets/samsung.png" alt="Samsung"><img src="assets/cheil.png" alt="Cheil"></div>
+<h1>TV Flooring</h1><p class="muted">This report is password protected.</p>
+<label for="pw" class="lbl">Password</label>
+<input id="pw" type="password" autocomplete="current-password" required>
+<button class="pill active" type="submit" id="pwBtn">Open report</button>
+<div class="lockerr" id="pwErr" role="alert"></div></form></div>
+
+<div id="app">
+<header class="top wrap"><div><div class="eyebrow">Cheil · Retail intelligence / DATART</div>
+<h1>TV Flooring <span class="orange" id="wkTitle"></span></h1>
+<div class="muted">Shelf prices and salesperson incentives, Samsung against the competition</div>
+<div class="updated"><span id="updated"></span> <button class="pill refresh" id="refreshBtn" hidden>↻ Refresh data now</button> <span id="refreshMsg" class="tiny"></span></div></div>
+<div class="topright"><div class="logos"><img src="assets/samsung.png" alt="Samsung"><img src="assets/cheil.png" alt="Cheil"></div>
+<div class="navrow"><div class="seg" id="wkSeg" role="group" aria-label="Week"></div></div></div></header>
+
+<section id="v-overview" class="wrap" aria-label="Overview">
+<div class="metrics tv" id="metrics"></div>
+<div class="main">
+<section class="panel"><h2>Models: price and incentive by week</h2>
+<div class="sub" id="modelsSub"></div>
+<div class="tvctl">
+<div class="viewsw seg" id="viewSw"><button class="pill" data-v="both">Price + incentive</button><button class="pill" data-v="price">Price</button><button class="pill" data-v="inc">Incentive</button></div>
+<select id="fBrand" aria-label="Brand"></select><select id="fSize" aria-label="Screen size"></select>
+<label><input type="checkbox" id="fChanged"> Changed this week</label>
+</div>
+<div class="fill"><table id="models"></table></div>
+</section>
+<aside class="panel sig"><h2>What matters this week</h2>
+<div class="sub" id="sigSub"></div>
+<div class="fill" id="insights"></div></aside>
+</div></section>
+</div>
+<script type="application/json" id="raw-data">__DATA__</script>
+<script>
+/* ===== CONFIG ===== */
+const CONFIG={
+  incentiveDivisor:10,   /* the sheet's incentive value / 10 = reward in CZK (same as DA) */
+  brands:{SAMSUNG:'Samsung',LG:'LG',TCL:'TCL',HISENSE:'Hisense',SONY:'Sony',JVC:'JVC',PHILIPS:'Philips',HYUNDAI:'Hyundai',PANASONIC:'Panasonic'},
+  sizeGroups:[['≤50″',0,50],['55″',51,59],['65″',60,69],['75″',70,76],['77–86″',77,86],['98″+',87,999]],
+  maxWeeks:8,topMoves:5
+};
+const NB='\u00a0';
+const fmtInt=n=>n==null?'—':Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+const fmtNum=n=>n==null?'—':Number.isInteger(Math.round(n*10)/10)?fmtInt(n):(n<0?'−':'')+fmtInt(Math.floor(Math.abs(n)))+','+Math.round(Math.abs(n)*10)%10;
+const fmtKc=n=>n==null?'—':fmtNum(n)+NB+'Kč';
+const fmtPct=(n,d=1)=>n==null?'—':n.toFixed(d).replace('.',',')+NB+'%';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const median=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const $=id=>document.getElementById(id);
+
+/* ===== DATA MODEL ===== */
+/* rows: [Brand, SKU, Week, Orig price, Promo price, Incentive]; an empty row = the model was not physically in store that week */
+function num(s){s=String(s||'').replace(/[\s ]/g,'');const m=s.match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):null}
+function sizeOf(sku){const m=sku.match(/\d{2,3}/);if(!m)return null;let v=+m[0];if(v>120)v=+m[0].slice(0,2);return v}
+function buildModel(D){
+  const col=n=>D.columns.indexOf(n),C={b:col('Brand'),s:col('SKU'),w:col('Week'),o:col('Orig price'),p:col('Promo price'),i:col('Incentive')};
+  const wl=x=>{x=String(x||'').trim().toUpperCase();return /^W?\d+$/.test(x)?'W'+x.replace('W',''):null};
+  const seen=new Map();const recs=[];
+  for(const r of D.rows){
+    const w=wl(r[C.w]),sku=String(r[C.s]||'').trim().toUpperCase().replace(/\s+/g,'');if(!w||!sku)continue;
+    const bRaw=String(r[C.b]||'').trim(),brand=CONFIG.brands[bRaw.toUpperCase()]||bRaw;
+    const o={w,brand,sku,key:brand+'|'+sku,orig:num(r[C.o]),promo:num(r[C.p]),incRaw:num(r[C.i])};
+    o.inc=o.incRaw==null?null:o.incRaw/CONFIG.incentiveDivisor;
+    o.present=o.orig!=null||o.promo!=null||o.inc!=null;
+    o.shelf=o.promo||o.orig;o.disc=o.promo&&o.orig&&o.promo<o.orig?(o.orig-o.promo)/o.orig*100:null;
+    o.incPct=o.inc!=null&&o.shelf?o.inc/o.shelf*100:null;o.size=sizeOf(sku);o.sam=brand==='Samsung';
+    const k=o.key+'|'+w;if(seen.has(k)){if(!seen.get(k).present&&o.present){recs[recs.indexOf(seen.get(k))]=o;seen.set(k,o)}continue}
+    seen.set(k,o);recs.push(o)}
+  const nums=[...new Set(recs.map(o=>+o.w.slice(1)))],span=Math.max(...nums)-Math.min(...nums);
+  const ws=w=>+w.slice(1)+(span>26&&+w.slice(1)<27?53:0);
+  const weeks=[...new Set(recs.map(o=>o.w))].sort((a,b)=>ws(a)-ws(b));
+  const by=new Map();for(const o of recs)by.set(o.key+'|'+o.w,o);
+  return{recs,weeks,by,updated:D.updated};
+}
+
+/* ===== ANALYTICS ===== */
+let M,ST={wk:null,view:'both',open:null};
+const prevWeek=wk=>{const i=M.weeks.indexOf(wk);return i>0?M.weeks[i-1]:null};
+const get=(key,w)=>M.by.get(key+'|'+w);
+const onShelf=(wk,sam)=>M.recs.filter(o=>o.w===wk&&o.present&&(sam==null||o.sam===sam));
+function stats(wk,sam){
+  const L=onShelf(wk,sam),pw=prevWeek(wk),promo=L.filter(o=>o.disc!=null);
+  const r={n:L.length,incPct:median(L.map(o=>o.incPct)),inc:median(L.map(o=>o.inc)),promoShare:L.length?promo.length/L.length*100:null,promoN:promo.length,disc:median(promo.map(o=>o.disc)),
+    incUp:0,incDown:0,priceUp:0,priceDown:0,changed:0,compared:0};
+  if(pw)for(const o of L){const p=get(o.key,pw);if(!p||!p.present)continue;r.compared++;let c=false;
+    if(o.inc!=null&&p.inc!=null&&o.inc!==p.inc){o.inc>p.inc?r.incUp++:r.incDown++;c=true}
+    if(o.shelf!=null&&p.shelf!=null&&o.shelf!==p.shelf){o.shelf>p.shelf?r.priceUp++:r.priceDown++;c=true}
+    if(c)r.changed++}
+  return r;
+}
+function change(o){const p=prevWeek(o.w)?get(o.key,prevWeek(o.w)):null;
+  if(!p||!p.present||!o.present)return{};return{dInc:o.inc!=null&&p.inc!=null?o.inc-p.inc:null,dPrice:o.shelf!=null&&p.shelf!=null?o.shelf-p.shelf:null,p}}
+
+/* ===== RENDER ===== */
+function renderHeader(){
+  $('wkTitle').textContent=ST.wk;const latest=M.weeks[M.weeks.length-1];
+  $('wkSeg').innerHTML='<span class="lbl">Week</span>'+M.weeks.slice(-CONFIG.maxWeeks).reverse().map(w=>'<button class="pill'+(w===ST.wk?' active':'')+'" data-wk="'+w+'">'+w+(w===latest?' · latest':'')+'</button>').join('');
+  $('updated').textContent=M.updated?'Data refreshed '+M.updated:'';
+}
+function renderKPIs(){
+  const wk=ST.wk,pw=prevWeek(wk),S=stats(wk,true),Cc=stats(wk,false),Sp=pw?stats(pw,true):null,Cp=pw?stats(pw,false):null;
+  const tr=(a,b)=>{if(a==null||b==null)return'';const d=a-b;return'<span class="tr '+(d>0.005?'up':d<-0.005?'dn':'flat')+'">'+(d>0.005?'▲':d<-0.005?'▼':'●')+' '+Math.abs(d).toFixed(2).replace('.',',')+' pp vs '+prevWeek(ST.wk)+'</span>'};
+  const side=(who,sam,big,small)=>'<div><div class="who'+(sam?' sam':'')+'">'+who+'</div><div class="big">'+big+'</div><small>'+small+'</small></div>';
+  const card=(k,a,b)=>'<div class="metric"><span class="k">'+k+'</span><div class="cmp">'+a+b+'</div></div>';
+  const incBig=(s,p)=>fmtPct(s.incPct,2)+(p?tr(s.incPct,p.incPct):'');
+  const mv=s=>s.compared?'<b>'+s.changed+'</b> of '+s.compared:'—';
+  const mvs=s=>'Incentive ▲'+s.incUp+' ▼'+s.incDown+' · price ▲'+s.priceUp+' ▼'+s.priceDown;
+  $('metrics').innerHTML=
+    card('Salesperson incentive, % of shelf price (median)',side('Samsung',1,fmtPct(S.incPct,2),(Sp?tr(S.incPct,Sp.incPct)+'<br>':'')+'Median '+fmtKc(S.inc)+' · '+S.n+' models'),side('Competitors',0,fmtPct(Cc.incPct,2),(Cp?tr(Cc.incPct,Cp.incPct)+'<br>':'')+'Median '+fmtKc(Cc.inc)+' · '+Cc.n+' models'))+
+    card('Models on promo',side('Samsung',1,fmtPct(S.promoShare,0),S.promoN+' of '+S.n+' · median promo −'+fmtPct(S.disc)),side('Competitors',0,fmtPct(Cc.promoShare,0),Cc.promoN+' of '+Cc.n+' · median promo −'+fmtPct(Cc.disc)))+
+    card('Moves vs '+(pw||'previous week'),side('Samsung',1,mv(S),mvs(S)),side('Competitors',0,mv(Cc),mvs(Cc)));
+}
+function sizeGroup(sz){return(CONFIG.sizeGroups.find(g=>sz!=null&&sz>=g[1]&&sz<=g[2])||['?'])[0]}
+function renderFilters(){
+  const brands=[...new Set(M.recs.map(o=>o.brand))].sort((a,b)=>(a==='Samsung'?-1:b==='Samsung'?1:a.localeCompare(b)));
+  $('fBrand').innerHTML='<option value="">All brands</option><option value="comp">All competitors</option>'+brands.map(b=>'<option>'+esc(b)+'</option>').join('');
+  $('fSize').innerHTML='<option value="">All sizes</option>'+CONFIG.sizeGroups.map(g=>'<option>'+g[0]+'</option>').join('');
+}
+function cell(o,v){
+  if(!o||!o.present)return'<span class="off">–</span>';
+  const c=change(o),pa=c.dPrice?'<span class="ch p">'+(c.dPrice>0?'▲':'▼')+'</span>':'',ia=c.dInc?'<span class="ch '+(c.dInc>0?'u':'d')+'">'+(c.dInc>0?'▲':'▼')+'</span>':'';
+  const price=(o.disc!=null&&v==='price'?'<span class="was">'+fmtInt(o.orig)+'</span>':'')+fmtInt(o.shelf)+pa,inc=o.inc!=null?fmtNum(o.inc)+ia:'—';
+  if(v==='price')return'<span class="v">'+price+'</span>';
+  if(v==='inc')return'<span class="v">'+inc+'</span>';
+  return'<span class="v">'+price+'</span><span class="s">'+inc+'</span>';
+}
+function chart(key,weeks){
+  const L=weeks.map(w=>get(key,w)),W=760,H=130,px=28,py=16,xs=i=>px+(weeks.length<2?0:i*(W-2*px)/(weeks.length-1));
+  const line=(f,col)=>{const v=L.map(o=>o&&o.present?f(o):null),ok=v.filter(x=>x!=null);if(!ok.length)return'';
+    const lo=Math.min(...ok),hi=Math.max(...ok),ys=x=>hi===lo?H/2:py+(hi-x)*(H-2*py)/(hi-lo);let d='',pen=false,pts='';
+    v.forEach((x,i)=>{if(x==null){pen=false;return}d+=(pen?'L':'M')+xs(i).toFixed(1)+' '+ys(x).toFixed(1)+' ';pen=true;
+      pts+='<circle cx="'+xs(i).toFixed(1)+'" cy="'+ys(x).toFixed(1)+'" r="3" fill="'+col+'"><title>'+weeks[i]+': '+fmtNum(x)+' Kč</title></circle>'});
+    return'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2"/>'+pts};
+  return'<svg viewBox="-12 0 '+(W+24)+' '+(H+18)+'" role="img" aria-label="Price and incentive by week">'+
+    weeks.map((w,i)=>'<text x="'+xs(i)+'" y="'+(H+14)+'" fill="#8fa0b7" font-size="11" text-anchor="middle">'+w+'</text>').join('')+
+    line(o=>o.shelf,'#ff9b49')+line(o=>o.inc,'#5ce1b2')+'</svg>'+
+    '<div class="lg"><span><i style="background:#ff9b49"></i>Shelf price</span><span><i style="background:#5ce1b2"></i>Incentive (Kč)</span><span class="tiny">Each line on its own scale; gaps = not in store. Hover a point for the value.</span></div>';
+}
+function renderTable(){
+  const wk=ST.wk,i=M.weeks.indexOf(wk),weeks=M.weeks.slice(Math.max(0,i-CONFIG.maxWeeks+1),i+1);
+  const fb=$('fBrand').value,fs=$('fSize').value,fc=$('fChanged').checked;
+  let L=onShelf(wk,null).filter(o=>(!fb||(fb==='comp'?!o.sam:o.brand===fb))&&(!fs||sizeGroup(o.size)===fs));
+  if(fc)L=L.filter(o=>{const c=change(o);return c.dInc||c.dPrice});
+  L.sort((a,b)=>(a.sam?0:1)-(b.sam?0:1)||a.brand.localeCompare(b.brand)||(a.size||0)-(b.size||0)||a.sku.localeCompare(b.sku));
+  let h='<thead><tr><th>Model</th><th>Size</th>'+weeks.map(w=>'<th'+(w===wk?' class="sel"':'')+'>'+w+'</th>').join('')+'</tr></thead><tbody>',last=null;
+  for(const o of L){
+    if(o.brand!==last){h+='<tr class="brand'+(o.sam?' sam':'')+'"><td colspan="'+(weeks.length+2)+'">'+esc(o.brand)+'</td></tr>';last=o.brand}
+    h+='<tr class="m'+(ST.open===o.key?' open':'')+'" data-k="'+esc(o.key)+'"><td class="sku">'+esc(o.sku)+'</td><td class="sz">'+(o.size?o.size+'″':'')+'</td>'+
+      weeks.map(w=>'<td'+(w===wk?' class="sel"':'')+'>'+cell(get(o.key,w),ST.view)+'</td>').join('')+'</tr>';
+    if(ST.open===o.key)h+='<tr class="det"><td colspan="'+(weeks.length+2)+'"><div class="det"><b>'+esc(o.brand+' '+o.sku)+'</b>'+chart(o.key,weeks)+'</div></td></tr>';
+  }
+  if(!L.length)h+='<tr><td colspan="'+(weeks.length+2)+'" class="tiny" style="text-align:center;padding:30px">No models match the filters.</td></tr>';
+  $('models').innerHTML=h+'</tbody>';
+  $('modelsSub').textContent=L.length+' models in store in '+wk+' (only models present this week are listed). Price = promo price when there is one, otherwise the original price; incentive in Kč. ▲▼ = change vs the week before; – = not in store. Click a model for its trend.';
+  document.querySelectorAll('#viewSw button').forEach(b=>b.classList.toggle('active',b.dataset.v===ST.view));
+}
+function renderInsights(){
+  const wk=ST.wk,pw=prevWeek(wk);
+  if(!pw){$('insights').innerHTML='<div class="line">No earlier week to compare with.</div>';$('sigSub').textContent='';return}
+  $('sigSub').textContent='Biggest changes since '+pw+', all brands; Samsung in orange';
+  const L=onShelf(wk,null).map(o=>({o,...change(o)}));
+  const item=(x,from,to,d,unit)=>'<div class="item"><div class="hd"><span class="b'+(x.o.sam?' sam':'')+'">'+esc(x.o.brand)+'</span><span class="sk">'+esc(x.o.sku)+'</span><span class="mv '+(d>0?'up':'dn')+'">'+(d>0?'▲ +':'▼ −')+fmtNum(Math.abs(d))+unit+'</span></div><p class="tiny">'+from+' → '+to+'</p></div>';
+  const top=(f,n)=>L.filter(x=>f(x)).sort((a,b)=>Math.abs(f(b))-Math.abs(f(a))).slice(0,n);
+  const inc=top(x=>x.dInc,CONFIG.topMoves),pr=top(x=>x.dPrice,CONFIG.topMoves);
+  const back=L.filter(x=>{const p=get(x.o.key,pw);return!p||!p.present}),gone=onShelf(pw,null).filter(p=>{const o=get(p.key,wk);return!o||!o.present});
+  let h='<div class="block"><h3>Incentive changes</h3>'+(inc.length?inc.map(x=>item(x,fmtKc(x.p.inc),fmtKc(x.o.inc),x.dInc,' Kč')).join(''):'<div class="line">No incentive changes.</div>')+'</div>';
+  h+='<div class="block"><h3>Shelf price changes</h3>'+(pr.length?pr.map(x=>item(x,fmtKc(x.p.shelf),fmtKc(x.o.shelf),x.dPrice,' Kč')).join(''):'<div class="line">No price changes.</div>')+'</div>';
+  if(back.length||gone.length)h+='<div class="block"><h3>In / out of store</h3>'+
+    (back.length?'<div class="line">Back in store: '+back.map(x=>'<span class="'+(x.o.sam?'orange':'')+'">'+esc(x.o.brand+' '+x.o.sku)+'</span>').join(', ')+'</div>':'')+
+    (gone.length?'<div class="line" style="margin-top:6px">No longer in store: '+gone.map(p=>'<span class="'+(p.sam?'orange':'')+'">'+esc(p.brand+' '+p.sku)+'</span>').join(', ')+'</div>':'')+'</div>';
+  $('insights').innerHTML=h;
+}
+function render(){renderHeader();renderKPIs();renderTable();renderInsights()}
+
+/* manual refresh: starts the GitHub workflow that rebuilds the page from the sheet (token travels inside the encrypted data) */
+function setupRefresh(R){
+  if(!R||!R.token)return;const btn=$('refreshBtn'),msg=$('refreshMsg');btn.hidden=false;
+  const api='https://api.github.com/repos/'+R.repo+'/actions',H={Authorization:'Bearer '+R.token,Accept:'application/vnd.github+json'};
+  const say=t=>msg.innerHTML=t;
+  btn.onclick=async()=>{
+    btn.disabled=true;const t0=Date.now();say('Starting the update…');
+    try{
+      const r=await fetch(api+'/workflows/'+R.workflow+'/dispatches',{method:'POST',headers:H,body:JSON.stringify({ref:'main'})});
+      if(!r.ok)throw new Error('GitHub answered '+r.status);
+      say('Updating from the sheet, usually 1–2 minutes…');
+      for(let i=0;i<40;i++){await new Promise(z=>setTimeout(z,8000));
+        const j=await (await fetch(api+'/runs?event=workflow_dispatch&per_page=1',{headers:H,cache:'no-store'})).json(),run=j.workflow_runs&&j.workflow_runs[0];
+        if(!run||new Date(run.created_at).getTime()<t0-60000)continue;
+        if(run.status==='completed'){
+          if(run.conclusion!=='success'){say('The update failed. <a class="orange" target="_blank" rel="noopener" href="'+run.html_url+'">See details</a>');btn.disabled=false;return}
+          say('Done, reloading…');await new Promise(z=>setTimeout(z,20000));
+          location.replace(location.pathname+'?v='+Date.now()+location.hash);return}
+      }
+      say('Still running. Reload the page in a few minutes.');
+    }catch(e){say('Could not start the update ('+esc(e.message)+').')}
+    btn.disabled=false};
+}
+function start(D){
+  M=buildModel(D);setupRefresh(D.refresh);ST.wk=M.weeks[M.weeks.length-1];
+  document.body.classList.add('ov');renderFilters();
+  $('wkSeg').onclick=e=>{const b=e.target.closest('button');if(b){ST.wk=b.dataset.wk;ST.open=null;render()}};
+  $('viewSw').onclick=e=>{const b=e.target.closest('button');if(b){ST.view=b.dataset.v;renderTable()}};
+  ['fBrand','fSize','fChanged'].forEach(id=>$(id).onchange=renderTable);
+  $('models').onclick=e=>{const r=e.target.closest('tr.m');if(!r)return;ST.open=ST.open===r.dataset.k?null:r.dataset.k;renderTable()};
+  render();
+}
+/* ===== PASSWORD (data are AES-GCM encrypted at build time; key from PBKDF2-SHA256) ===== */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(E,pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.iv)},key,b64(E.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function boot(){
+  const E=JSON.parse($('raw-data').textContent);
+  if(!E.enc){start(E);return}
+  $('app').hidden=true;$('lock').hidden=false;$('pw').focus();
+  const open=async pw=>{const D=await decrypt(E,pw);$('lock').hidden=true;$('app').hidden=false;start(D);
+    try{sessionStorage.setItem('tvf-pw',pw)}catch(e){}};
+  try{const saved=sessionStorage.getItem('tvf-pw');if(saved){try{await open(saved);return}catch(e){sessionStorage.removeItem('tvf-pw')}}}catch(e){}
+  $('pw').focus();
+  $('lockForm').onsubmit=async e=>{e.preventDefault();$('pwErr').textContent='';$('pwBtn').disabled=true;
+    try{await open($('pw').value)}catch(err){$('pwErr').textContent='Wrong password. Please try again.';$('pw').select()}
+    $('pwBtn').disabled=false};
+}
+boot();
+</script>
+</body></html>

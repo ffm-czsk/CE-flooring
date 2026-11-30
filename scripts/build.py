@@ -104,7 +104,9 @@ def build_report(rep, values, now, out):
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(page, encoding="utf-8")
     shutil.copytree(ROOT / "assets", d / "assets", dirs_exist_ok=True)
-    weeks = sorted({r[0] for r in rows if r and r[0]})
+    cols = rep.get("columns") or []
+    wi = cols.index("Week") if "Week" in cols else 0
+    weeks = sorted({r[wi] for r in rows if r and r[wi]})
     print(f"Built site/{rep['id']}/: {len(rows)} rows, weeks {', '.join(weeks)}")
     return page
 
@@ -113,7 +115,7 @@ def build_hub(enabled, out):
     cards = []
     for rep in CONFIG["reports"]:
         e = html_escape
-        if rep in enabled:
+        if rep in enabled:  # enabled = listed reports here
             cards.append(f'<a class="card" href="{rep["id"]}/"><h2>{e(rep["name"])}</h2><p>{e(rep["description"])}</p><span class="go">Open report →</span></a>')
         else:
             cards.append(f'<div class="card" aria-disabled="true"><h2>{e(rep["name"])}</h2><p>{e(rep["description"])}</p><span class="go">Coming soon</span></div>')
@@ -144,11 +146,13 @@ def main():
         values = local[rep["id"]] if local else fetch_values(rep["tab"])
         pages[rep["id"]] = build_report(rep, values, now, out)
     shutil.copytree(ROOT / "assets", out / "assets", dirs_exist_ok=True)
-    if len(enabled) == 1:  # one report: the root is that report, exactly as before
-        (out / "index.html").write_text(pages[enabled[0]["id"]], encoding="utf-8")
-        print(f"Root = {enabled[0]['name']} (hub appears once a second report is enabled)")
+    listed = [r for r in enabled if r.get("listed", True)]
+    if len(listed) == 1:  # one listed report: the root is that report, exactly as before
+        (out / "index.html").write_text(pages[listed[0]["id"]], encoding="utf-8")
+        print(f"Root = {listed[0]['name']} (hub appears once a second report is listed); "
+              f"also built: {', '.join('/' + r['id'] + '/' for r in enabled)}")
     else:
-        (out / "index.html").write_text(build_hub(enabled, out), encoding="utf-8")
+        (out / "index.html").write_text(build_hub(listed, out), encoding="utf-8")
         print("Root = hub: " + ", ".join(r["name"] for r in CONFIG["reports"]))
     print(f"{now:%Y-%m-%d %H:%M} Prague")
 
