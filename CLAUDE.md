@@ -23,7 +23,8 @@ Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen z�
   Sheet vlastní `cheilersczsk@gmail.com`; uživatel ho nemůže upravovat, opravy dělá vlastník/tým.
 - **Build:** `scripts/build.py` přečte sheet servisním účtem (`ffm-download@ffm-kpi.iam.gserviceaccount.com`,
   secret `GCP_SA_KEY`), vloží data do šablon reportů (`reports/<id>/template.html`) a zapíše `site/`. Data jsou zašifrovaná heslem
-  (AES-256-GCM, PBKDF2-SHA256 250 000 iterací; secret `PAGE_PASSWORD`). Bez hesla build v Actions skončí chybou.
+  (AES-256-GCM, PBKDF2-SHA256 250 000 iterací). Každý report má vlastní heslo: DA = secret `PAGE_PASSWORD`,
+  TV = `PAGE_PASSWORD_TV` (když chybí, použije se `PAGE_PASSWORD`); mapování je `password_env` v `reports.json`. Bez hesla build v Actions skončí chybou.
 - **Nasazení:** `.github/workflows/update.yml` → GitHub Pages. Spouští se:
   - každé pondělí od 12:00 Praha (několik záložních cron slotů, protože GitHub plánované běhy občas vynechá;
     krok „gate“ pustí jen první běh po 12:00 a jen jednou za den podle `last_run.txt`),

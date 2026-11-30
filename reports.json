@@ -39,7 +39,7 @@
         "Promo price",
         "Incentive"
       ],
-      "password_env": "PAGE_PASSWORD",
+      "password_env": "PAGE_PASSWORD_TV",
       "enabled": true,
       "listed": false
     }

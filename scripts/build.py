@@ -109,7 +109,12 @@ def normalise(values, columns, name):
 
 def build_report(rep, values, now, out):
     rows = normalise(values, rep.get("columns"), rep["name"])
-    password = os.environ.get(rep.get("password_env", "PAGE_PASSWORD"), "")
+    pw_env = rep.get("password_env", "PAGE_PASSWORD")
+    password = os.environ.get(pw_env, "")
+    if not password and pw_env != "PAGE_PASSWORD" and os.environ.get("PAGE_PASSWORD"):
+        # the report's own secret is not set yet: use the main password rather than stop every report
+        print(f"{rep['name']}: secret {pw_env} not set, using PAGE_PASSWORD", file=sys.stderr)
+        password = os.environ["PAGE_PASSWORD"]
     doc = {"report": rep["id"], "updated": now.strftime("%-d. %-m. %Y %H:%M"), "columns": rep.get("columns"), "rows": rows}
     token = os.environ.get("DISPATCH_TOKEN", "")
     if token and password:  # the refresh token is only ever published inside the encrypted data

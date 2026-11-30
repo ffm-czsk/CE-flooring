@@ -53,6 +53,7 @@ jobs:
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
+          PAGE_PASSWORD_TV: ${{ secrets.PAGE_PASSWORD_TV }}   # own password for TV Flooring (falls back to PAGE_PASSWORD)
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
           pip install --quiet google-auth requests cryptography openpyxl
