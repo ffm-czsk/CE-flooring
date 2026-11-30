@@ -26,29 +26,52 @@ SHEET_ID = os.environ.get("SHEET_ID", "1xPIF0L-8NAwdra_KCYxxm6ftXvdCJlCWu11rvCPA
 CONFIG = json.loads((ROOT / "reports.json").read_text(encoding="utf-8"))
 
 
-def fetch_values(tab):
+def _session():
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
-
     info = json.loads(os.environ["GCP_SA_KEY"])
     creds = service_account.Credentials.from_service_account_info(
         info, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly",
                       "https://www.googleapis.com/auth/drive.readonly"])
-    session = AuthorizedSession(creds)
+    return AuthorizedSession(creds)
+
+
+_XLSX = {}
+
+
+def fetch_values(tab):
+    """Values of one tab, as text. Sheets API first; if it is not available for the service
+    account's project, the whole file is exported from Drive as .xlsx and the tab read from it."""
+    session = _session()
     rng = urllib.parse.quote(f"{tab}!A1:Z")
     r = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{rng}",
                     params={"valueRenderOption": "FORMATTED_VALUE"}, timeout=60)
     if r.ok:
         return r.json().get("values", [])
-    print(f"Sheets API failed ({r.status_code}): {r.text[:300]}", file=sys.stderr)
-    if tab != CONFIG["reports"][0]["tab"]:  # the Drive export below only gives the first tab
-        r.raise_for_status()
-    print("Falling back to Drive CSV export of the first tab.", file=sys.stderr)
-    import csv, io
-    r2 = session.get(f"https://www.googleapis.com/drive/v3/files/{SHEET_ID}/export",
-                     params={"mimeType": "text/csv"}, timeout=60)
-    r2.raise_for_status()
-    return list(csv.reader(io.StringIO(r2.content.decode("utf-8"))))
+    print(f"Sheets API failed ({r.status_code}); reading the Drive .xlsx export instead.", file=sys.stderr)
+    if "wb" not in _XLSX:
+        import io
+        import openpyxl
+        x = session.get(f"https://www.googleapis.com/drive/v3/files/{SHEET_ID}/export",
+                        params={"mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}, timeout=120)
+        x.raise_for_status()
+        _XLSX["wb"] = openpyxl.load_workbook(io.BytesIO(x.content), read_only=True, data_only=True)
+    wb = _XLSX["wb"]
+    names = {n.lower(): n for n in wb.sheetnames}
+    if tab.lower() not in names:
+        sys.exit(f"Tab '{tab}' not found in the sheet. Tabs: {wb.sheetnames}")
+
+    def text(v):
+        if v is None:
+            return ""
+        if isinstance(v, float) and v.is_integer():
+            v = int(v)
+        if isinstance(v, (int, float)):  # same look as the sheet: 24 790 / 24 790,5
+            t = f"{v:,}".replace(",", " ").replace(".", ",")
+            return t
+        return str(v)
+
+    return [[text(v) for v in row] for row in wb[names[tab.lower()]].iter_rows(values_only=True)]
 
 
 def encrypt(text, password):
@@ -158,4 +181,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        if e.code not in (0, None) and os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error::{e.code}")  # shows up in the run summary
+        raise
+    except Exception as e:
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error::{type(e).__name__}: {str(e)[:500]}")
+        raise
