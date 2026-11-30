@@ -1,1 +1,1 @@
-Manual data refresh requested 2026-11-23 15:34 (enable refresh button)
+Manual data refresh requested 2026-11-30 12:08 (scheduled run did not start)

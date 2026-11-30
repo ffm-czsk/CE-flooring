@@ -1,13 +1,17 @@
 name: Update DA Flooring
 # Page: https://seczresidence.github.io/DA-flooring/
 
-# Every Monday at 12:00 Prague time. GitHub schedules run in UTC, so both 10:05 and 11:05 UTC
-# are scheduled and the "gate" step lets through only the first run at or after 12:00 Prague
-# (summer time: 10:05 UTC, winter time: 11:05 UTC).
+# Every Monday from 12:00 Prague time. GitHub schedules run in UTC (Prague is UTC+1 in winter, UTC+2 in summer).
 on:
   schedule:
-    - cron: "5 10 * * 1"
-    - cron: "5 11 * * 1"
+    # GitHub starts scheduled runs late or skips them when busy, so there are backup slots;
+    # the gate below builds only once per Monday, at the first slot at or after 12:00 Prague.
+    - cron: "2 10 * * 1"
+    - cron: "2 11 * * 1"
+    - cron: "17 10,11 * * 1"
+    - cron: "37 10,11 * * 1"
+    - cron: "52 10,11 * * 1"
+    - cron: "17 12,13 * * 1"
   workflow_dispatch:        # "Run workflow" button for a manual refresh
   push:
     branches: [main]
