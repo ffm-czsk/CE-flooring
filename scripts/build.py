@@ -1,14 +1,20 @@
-"""Build the DA Flooring page from the Google Sheet "Flooring" (tab DA_Flooring).
+"""Build the CE Flooring site: one password-protected page per report (reports.json) and a hub.
 
 Usage:
-  GCP_SA_KEY='<service account JSON>' python scripts/build.py          # fetch from Google
-  python scripts/build.py --local data.json                            # use a saved copy (testing)
+  GCP_SA_KEY='<service account JSON>' python scripts/build.py      # fetch every enabled report's tab from Google
+  python scripts/build.py --local data.json                        # testing: data.json = values of the DA tab
+  python scripts/build.py --local da=da.json tv=tv.json            # testing several reports
 
-Writes site/index.html. Exits with an error, and builds nothing, when the sheet
-cannot be read or its header is not as expected, so the live page stays as it was.
+Writes site/<id>/index.html for every enabled report and site/index.html:
+- while only one report is enabled, the root IS that report (visitors see no difference),
+- with two or more, the root is a hub where the visitor picks a report, then enters its password.
+Exits with an error, and builds nothing, when a sheet cannot be read or its header is not as
+expected, so the live site stays as it was.
 """
 import datetime
 import json
+import shutil
+from html import escape as html_escape
 import os
 import pathlib
 import sys
@@ -17,12 +23,10 @@ import zoneinfo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHEET_ID = os.environ.get("SHEET_ID", "1xPIF0L-8NAwdra_KCYxxm6ftXvdCJlCWu11rvCPAQ9c")
-TAB = os.environ.get("SHEET_TAB", "DA_Flooring")
-COLUMNS = ["Week", "Store", "REF", "WM", "SKU", "Brand/Multibrand", "Orig price",
-           "Action price", "Incentive before action", "Comments", "GSCM"]
+CONFIG = json.loads((ROOT / "reports.json").read_text(encoding="utf-8"))
 
 
-def fetch_values():
+def fetch_values(tab):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
 
@@ -31,12 +35,14 @@ def fetch_values():
         info, scopes=["https://www.googleapis.com/auth/spreadsheets.readonly",
                       "https://www.googleapis.com/auth/drive.readonly"])
     session = AuthorizedSession(creds)
-    rng = urllib.parse.quote(f"{TAB}!A1:Z")
+    rng = urllib.parse.quote(f"{tab}!A1:Z")
     r = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{rng}",
                     params={"valueRenderOption": "FORMATTED_VALUE"}, timeout=60)
     if r.ok:
         return r.json().get("values", [])
     print(f"Sheets API failed ({r.status_code}): {r.text[:300]}", file=sys.stderr)
+    if tab != CONFIG["reports"][0]["tab"]:  # the Drive export below only gives the first tab
+        r.raise_for_status()
     print("Falling back to Drive CSV export of the first tab.", file=sys.stderr)
     import csv, io
     r2 = session.get(f"https://www.googleapis.com/drive/v3/files/{SHEET_ID}/export",
@@ -58,14 +64,15 @@ def encrypt(text, password):
     return json.dumps({"enc": 1, "iter": iterations, "salt": b(salt), "iv": b(iv), "ct": b(ct)})
 
 
-def normalise(values):
+def normalise(values, columns, name):
     if not values:
-        sys.exit("The sheet is empty.")
+        sys.exit(f"{name}: the sheet is empty.")
     header = [h.strip() for h in values[0]]
-    missing = [c for c in COLUMNS if c not in header]
+    columns = columns or header  # a report without a fixed column list gets the sheet's own order
+    missing = [c for c in columns if c not in header]
     if missing:
-        sys.exit(f"Sheet header changed, missing columns: {missing}. Found: {header}")
-    idx = [header.index(c) for c in COLUMNS]
+        sys.exit(f"{name}: sheet header changed, missing columns: {missing}. Found: {header}")
+    idx = [header.index(c) for c in columns]
     rows = []
     for raw in values[1:]:
         raw = list(raw) + [""] * (len(header) - len(raw))
@@ -73,39 +80,77 @@ def normalise(values):
         if any(row):
             rows.append(row)
     if len(rows) < 10:
-        sys.exit(f"Only {len(rows)} rows read; refusing to publish a near-empty page.")
+        sys.exit(f"{name}: only {len(rows)} rows read; refusing to publish a near-empty page.")
     return rows
 
 
-def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--local":
-        values = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
-        values = values.get("values", values) if isinstance(values, dict) else values
-    else:
-        values = fetch_values()
-    rows = normalise(values)
-    now = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Prague"))
-    password = os.environ.get("PAGE_PASSWORD", "")
-    doc = {"updated": now.strftime("%-d. %-m. %Y %H:%M"), "rows": rows}
+def build_report(rep, values, now, out):
+    rows = normalise(values, rep.get("columns"), rep["name"])
+    password = os.environ.get(rep.get("password_env", "PAGE_PASSWORD"), "")
+    doc = {"report": rep["id"], "updated": now.strftime("%-d. %-m. %Y %H:%M"), "columns": rep.get("columns"), "rows": rows}
     token = os.environ.get("DISPATCH_TOKEN", "")
     if token and password:  # the refresh token is only ever published inside the encrypted data
-        doc["refresh"] = {"repo": os.environ.get("GITHUB_REPOSITORY", "seczresidence/DA-flooring"),
+        doc["refresh"] = {"repo": os.environ.get("GITHUB_REPOSITORY", "ffm-czsk/CE-flooring"),
                           "workflow": "update.yml", "token": token}
     data = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     if password:
         data = encrypt(data, password)
     elif os.environ.get("GITHUB_ACTIONS"):
-        sys.exit("Secret PAGE_PASSWORD is not set; refusing to publish the data without a password.")
-    payload = data.replace("</", "<\\/")
-    html = (ROOT / "template.html").read_text(encoding="utf-8")
-    assert "__DATA__" in html
+        sys.exit(f"{rep['name']}: secret {rep.get('password_env', 'PAGE_PASSWORD')} is not set; refusing to publish the data without a password.")
+    html = (ROOT / rep["template"]).read_text(encoding="utf-8")
+    assert "__DATA__" in html, rep["template"]
+    page = html.replace("__DATA__", data.replace("</", "<\\/"))
+    d = out / rep["id"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(page, encoding="utf-8")
+    shutil.copytree(ROOT / "assets", d / "assets", dirs_exist_ok=True)
+    weeks = sorted({r[0] for r in rows if r and r[0]})
+    print(f"Built site/{rep['id']}/: {len(rows)} rows, weeks {', '.join(weeks)}")
+    return page
+
+
+def build_hub(enabled, out):
+    cards = []
+    for rep in CONFIG["reports"]:
+        e = html_escape
+        if rep in enabled:
+            cards.append(f'<a class="card" href="{rep["id"]}/"><h2>{e(rep["name"])}</h2><p>{e(rep["description"])}</p><span class="go">Open report →</span></a>')
+        else:
+            cards.append(f'<div class="card" aria-disabled="true"><h2>{e(rep["name"])}</h2><p>{e(rep["description"])}</p><span class="go">Coming soon</span></div>')
+    hub = (ROOT / "hub.html").read_text(encoding="utf-8")
+    return (hub.replace("__TITLE__", html_escape(CONFIG["title"])).replace("__SUBTITLE__", html_escape(CONFIG["subtitle"]))
+               .replace("__CARDS__", "\n".join(cards)))
+
+
+def main():
+    local = {}
+    if len(sys.argv) > 2 and sys.argv[1] == "--local":
+        for arg in sys.argv[2:]:
+            rid, _, path = arg.rpartition("=")
+            values = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+            local[rid or CONFIG["reports"][0]["id"]] = values.get("values", values) if isinstance(values, dict) else values
+    enabled = [r for r in CONFIG["reports"] if r.get("enabled")]
+    if not enabled:
+        sys.exit("No report is enabled in reports.json.")
+    now = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Prague"))
     out = ROOT / "site"
-    out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(html.replace("__DATA__", payload), encoding="utf-8")
-    import shutil
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir()
+    pages = {}
+    for rep in enabled:
+        if local and rep["id"] not in local:
+            sys.exit(f"--local: no data given for report '{rep['id']}'")
+        values = local[rep["id"]] if local else fetch_values(rep["tab"])
+        pages[rep["id"]] = build_report(rep, values, now, out)
     shutil.copytree(ROOT / "assets", out / "assets", dirs_exist_ok=True)
-    weeks = sorted({r[0] for r in rows if r[0]})
-    print(f"Built site/index.html: {len(rows)} rows, weeks {', '.join(weeks)}, {now:%Y-%m-%d %H:%M} Prague")
+    if len(enabled) == 1:  # one report: the root is that report, exactly as before
+        (out / "index.html").write_text(pages[enabled[0]["id"]], encoding="utf-8")
+        print(f"Root = {enabled[0]['name']} (hub appears once a second report is enabled)")
+    else:
+        (out / "index.html").write_text(build_hub(enabled, out), encoding="utf-8")
+        print("Root = hub: " + ", ".join(r["name"] for r in CONFIG["reports"]))
+    print(f"{now:%Y-%m-%d %H:%M} Prague")
 
 
 if __name__ == "__main__":

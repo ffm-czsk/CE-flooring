@@ -1,0 +1,28 @@
+{
+  "title": "CE Flooring",
+  "subtitle": "Samsung flooring reports for DATART",
+  "_comment": "One entry per report. 'enabled': false = not built and shown as 'coming soon' on the hub. While only one report is enabled, the site root shows that report directly (no hub).",
+  "reports": [
+    {
+      "id": "da",
+      "name": "DA Flooring",
+      "description": "Domestic appliances: refrigerators, washers, dryers",
+      "tab": "DA_Flooring",
+      "template": "reports/da/template.html",
+      "columns": ["Week", "Store", "REF", "WM", "SKU", "Brand/Multibrand", "Orig price", "Action price",
+                  "Incentive before action", "Comments", "GSCM"],
+      "password_env": "PAGE_PASSWORD",
+      "enabled": true
+    },
+    {
+      "id": "tv",
+      "name": "TV Flooring",
+      "description": "Televisions",
+      "tab": "TV_Flooring",
+      "template": "reports/tv/template.html",
+      "columns": null,
+      "password_env": "PAGE_PASSWORD",
+      "enabled": false
+    }
+  ]
+}

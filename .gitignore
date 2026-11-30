@@ -1,3 +1,4 @@
 site/
 *.json
 __pycache__/
+!reports.json

@@ -1,5 +1,5 @@
-name: Update DA Flooring
-# Page: https://seczresidence.github.io/DA-flooring/
+name: Update CE Flooring
+# Page: https://ffm-czsk.github.io/CE-flooring/
 
 # Every Monday from 12:00 Prague time. GitHub schedules run in UTC (Prague is UTC+1 in winter, UTC+2 in summer).
 on:
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:        # "Run workflow" button for a manual refresh
   push:
     branches: [main]
-    paths: ["template.html", "scripts/**", "assets/**", ".github/workflows/**", "refresh.txt"]
+    paths: ["reports/**", "reports.json", "hub.html", "scripts/**", "assets/**", ".github/workflows/**", "refresh.txt"]
 
 permissions:
   contents: write
@@ -48,7 +48,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build page from the Google Sheet
+      - name: Build the reports and the hub from the Google Sheet
         if: steps.gate.outputs.go == 'true'
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

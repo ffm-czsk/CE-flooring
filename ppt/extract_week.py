@@ -2,7 +2,7 @@
 
 Needs a page built WITHOUT a password (the model runs in the browser):
   python scripts/build.py --local sheet.json          # sheet.json = Sheets API values of DA_Flooring
-  python ppt/extract_week.py site/index.html W48 > w48.json
+  python ppt/extract_week.py site/da/index.html W48 > w48.json
 Requires Playwright with Chromium (or set CHROME=/path/to/chrome).
 """
 import asyncio, json, os, pathlib, sys

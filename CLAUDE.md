@@ -1,28 +1,41 @@
-# DA Flooring · DATART: předávací poznámky pro Clauda
+# CE Flooring · DATART: předávací poznámky pro Clauda
 
-Týdenní report dostupnosti 4 prioritních modelů Samsung (lednice + pračky/sušičky) v 8 prodejnách DATART
-pro tým Cheil / FFM. Uživatel píše česky; rozhraní stránky je anglicky, komentáře prodejen zůstávají česky.
+Web **CE Flooring** sdružuje reporty Samsung flooringu v prodejnách DATART pro tým Cheil / FFM:
+- **DA Flooring** (`reports/da/`, hotový): týdenní report dostupnosti 4 prioritních modelů Samsung
+  (lednice + pračky/sušičky) v 8 prodejnách. Název, podoba a názvosloví DA stránky se nemění.
+- **TV Flooring** (`reports/tv/`, připravuje se): data zatím nejsou, přibudou na dalším listu sheetu. Postup v
+  `reports/tv/README.md`; mechaniku a logiku TV je potřeba nejdřív dohodnout s uživatelem.
+
+Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen zůstávají česky.
+
+## Struktura webu
+- `reports.json` = seznam reportů (id, název, list ve sheetu, šablona, sloupce, proměnná s heslem, `enabled`).
+- `scripts/build.py` sestaví `site/<id>/index.html` pro každý zapnutý report (vlastní zámek heslem) a `site/index.html`:
+  - **jeden zapnutý report** → kořen webu JE ten report (uživatel nepozná rozdíl; teď DA),
+  - **dva a více** → kořen je rozcestník (`hub.html`): výběr DA / TV, heslo se zadává až na stránce reportu.
+- Šablona reportu dostane data v `__DATA__` jako `{report, updated, columns, rows, refresh?}` (šifrované).
+  DA ukládá heslo v `sessionStorage` pod klíčem `daf-pw`; TV šablona má mít vlastní klíč.
 
 ## Jak to funguje
 - **Zdroj dat:** Google Sheet „Flooring“ (ID v `scripts/build.py`), list `DA_Flooring`. Sloupce se hledají podle názvu:
   `Week, Store, REF, WM, SKU, Brand/Multibrand, Orig price, Action price, Incentive before action, Comments, GSCM`.
   Sheet vlastní `cheilersczsk@gmail.com`; uživatel ho nemůže upravovat, opravy dělá vlastník/tým.
 - **Build:** `scripts/build.py` přečte sheet servisním účtem (`ffm-download@ffm-kpi.iam.gserviceaccount.com`,
-  secret `GCP_SA_KEY`), vloží data do `template.html` a zapíše `site/index.html`. Data jsou zašifrovaná heslem
+  secret `GCP_SA_KEY`), vloží data do šablon reportů (`reports/<id>/template.html`) a zapíše `site/`. Data jsou zašifrovaná heslem
   (AES-256-GCM, PBKDF2-SHA256 250 000 iterací; secret `PAGE_PASSWORD`). Bez hesla build v Actions skončí chybou.
 - **Nasazení:** `.github/workflows/update.yml` → GitHub Pages. Spouští se:
   - každé pondělí od 12:00 Praha (několik záložních cron slotů, protože GitHub plánované běhy občas vynechá;
     krok „gate“ pustí jen první běh po 12:00 a jen jednou za den podle `last_run.txt`),
   - ručně tlačítkem **↻ Refresh data now** na stránce (volá `workflow_dispatch` tokenem ze secretu `DISPATCH_TOKEN`,
     který je jen uvnitř zašifrovaných dat; fine-grained PAT, jen tento repozitář, Actions: Read and write),
-  - ručně v GitHubu: Actions → Update DA Flooring → Run workflow,
-  - push do `template.html`, `scripts/**`, `assets/**`, workflow nebo `refresh.txt`
+  - ručně v GitHubu: Actions → Update CE Flooring → Run workflow,
+  - push do `reports/**`, `reports.json`, `hub.html`, `scripts/**`, `assets/**`, workflow nebo `refresh.txt`
     (Claude bez tokenu spustí obnovu tak, že zapíše řádek do `refresh.txt` a pushne).
 - Job `stamp` po každém nasazení commitne `last_run.txt` → **před pushem vždy `git fetch` + `git rebase origin/main`**.
 - Data se do repozitáře nikdy neukládají (repo je veřejné). `site/` a `*.json` jsou v `.gitignore`.
 
-## Pravidla dohodnutá s uživatelem (neměnit bez zadání)
-- **8 prodejen** podle GSCM (pořadí v `CONFIG.stores` v `template.html`): Brno Avion, Brno Olympia, Liberec Nisa,
+## DA Flooring: pravidla dohodnutá s uživatelem (neměnit bez zadání)
+- **8 prodejen** podle GSCM (pořadí v `CONFIG.stores` v `reports/da/template.html`): Brno Avion, Brno Olympia, Liberec Nisa,
   Olomouc Kafkova, Ostrava Avion, Praha Zličín, Teplice, Čestlice. Liberec Forum a Liberec Géčko jsou vyřazené.
   „Datart Praha U Makra“ = Čestlice (stejné GSCM C000045475). Prodejny se párují vždy podle GSCM, ne podle názvu.
 - **Týdny od W44** (`CONFIG.firstWeek`), W42 se nezobrazuje. Pořadí podle čísla týdne, přelom roku ošetřen.
@@ -49,12 +62,13 @@ pro tým Cheil / FFM. Uživatel píše česky; rozhraní stránky je anglicky, k
 
 ## PowerPoint shrnutí (`ppt/`)
 Schválená šablona prezentace obsahuje data klienta, proto **není v repozitáři**; vyžádej si od uživatele poslední
-verzi. Postup: `python scripts/build.py --local sheet.json` (bez hesla) → `python ppt/extract_week.py site/index.html W48 > w48.json`
+verzi. Postup: `python scripts/build.py --local sheet.json` (bez hesla) → `python ppt/extract_week.py site/da/index.html W48 > w48.json`
 → `python ppt/fill_deck.py SABLONA.pptx w48.json DA_Flooring_W48_Summary.pptx`. Skript doplní týden, matici,
 tabulky prodejen a loga; texty KPI a signálů na slidu 1 a podtitulky je nutné upravit ručně. Pozor: layout prezentace
 je z doby před úpravami z meetingu 23. 11. (4 KPI, konkurence na slidu 1) a dlouhé komentáře prodejen se do tabulek
 nevejdou; pokud ji uživatel chce dál používat, je potřeba ji sladit s aktuální stránkou.
 
 ## Kontrola před nasazením
-Sestavit lokálně bez hesla, otevřít v headless Chrome (1440×900 i 1366×768), zkontrolovat, že Overview nescrolluje,
+Sestavit lokálně bez hesla (`python scripts/build.py --local da=sheet.json`), servírovat `site/` přes
+`python -m http.server` (odkazy rozcestníku na `da/` přes file:// nefungují), otevřít v headless Chrome (1440×900 i 1366×768), zkontrolovat, že Overview nescrolluje,
 že prokliky fungují a v konzoli nejsou chyby; pak build s `PAGE_PASSWORD` a ověřit odemčení.
