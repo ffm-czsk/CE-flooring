@@ -45,15 +45,16 @@ Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen z�
 - **4 prioritní SKU** (sloupce matice, v tomto pořadí): RB38C776ASREF, RB34C603CB1EF (počítá se i RB34C603CB1),
   WW90DG6U25LBU4, DV90DG6845LBU4. Překlep WW90DGU85LKU4 = WW90DG6U85LKU4.
 - **Stavy:** B/MB s aspoň jedním číslem = Available ✓; „Stock“ = Stock only ! (má přednost i před cenami);
-  „N/A“ nebo prázdné/x bez čísel = **Not on display** ✕ (N/A a Not present jsou sloučené); žádný řádek = **No promo** – (šedá; prázdný řádek znamená, že v prodejně neproběhlo promo; do availability se počítá jako nedostupné). Prodejna bez jediného řádku v týdnu se dál označuje „Not reported“ / n/a.
+  „N/A“ nebo prázdné/x bez čísel = **Not on display** ✕ (N/A a Not present jsou sloučené); žádný řádek = **No promo** – (šedá; prázdný řádek znamená, že v prodejně neproběhlo promo). Prodejna bez jediného řádku v týdnu
+  má u názvu štítek „no promo“ a v panelu blok „No promo in W..“ (dřív „Not reported“ / n/a).
   Komentář se hledá i ve sloupci ceny nebo B/MB, když ho tam prodejna napíše.
-- **Product availability** = dostupné buňky / 32 (8 × 4) každý týden, nereportovaná prodejna = nedostupná;
+- **Product availability** = dostupné buňky / buňky s řádkem (8 × 4 bez buněk No promo; No promo se do základu nepočítá);
   srovnání s předchozím týdnem v p. b.
 - **Incentiva** = hodnota ze sheetu / 10 (Kč). Karta incentiv ukazuje pro každé SKU hodnotu, kterou hlásí nejvíc
   prodejen (nikdy průměr; při shodě hodnota nejblíž mediánu), bez poznámek na kartě.
 - **Overview (1 obrazovka, bez scrollu):** jen 2 karty (availability, incentiva 4 SKU), matice + panel
-  „What matters this week“ (jen Samsung: chybějící prioritní SKU s komentáři prodejen, „missing since“, nereportované
-  prodejny). Žádná konkurence, žádné další ukazatele/karty. Název prodejny v matici vede do Store by store,
+  „What matters this week“ (jen Samsung: chybějící prioritní SKU s komentáři prodejen, „missing since“, prodejny
+  bez řádku = No promo). Žádná konkurence, žádné další ukazatele/karty. Název prodejny v matici vede do Store by store,
   klik na buňku vypíše detail pod tabulkou.
 - **Store by store (samostatná část, `#store/<prodejna>`):** 8 prodejen jen se Samsungem; tlačítko **Competitors**
   (`#competitors`) = konkurence za všechny prodejny dohromady, 1 řádek na produkt (při rozdílech hodnota většiny),

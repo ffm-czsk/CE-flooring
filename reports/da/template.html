@@ -64,10 +64,10 @@ td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
 #matrix td:first-child{text-align:left}
 .storelink{color:#f4f7fb;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;border-bottom:1px dashed #4a5d7a}
 .storelink:hover{color:var(--orange);border-color:var(--orange)}
-.natag{font-size:10px;font-weight:800;color:var(--unk);background:var(--unk-bg);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.natag{white-space:nowrap;font-size:9.5px;font-weight:800;color:var(--unk);background:var(--unk-bg);border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:2px}
 .cell{display:grid;place-items:center;width:100%;min-height:32px;border-radius:8px;font-weight:900;border:0;cursor:pointer;font-family:inherit;font-size:15px}
 .cell:hover,.cell.sel{outline:2px solid var(--orange)}
-#matrix{table-layout:fixed}#matrix th:first-child,#matrix td:first-child{width:22%}
+#matrix{table-layout:fixed}#matrix th:first-child,#matrix td:first-child{width:27.5%}
 .detailbox{margin-top:12px;padding:12px 14px;background:var(--panel2);border-radius:12px;font-size:13px;line-height:1.6;color:#c3cfdf}
 .detailbox .vr{padding:6px 0;border-top:1px solid var(--line2)}.detailbox .vr:first-of-type{border-top:0}
 .s-ok{background:var(--ok-bg);color:var(--ok)}.s-bad{background:var(--bad-bg);color:var(--bad)}
@@ -307,11 +307,11 @@ function cellState(rows){
   if(rows.some(r=>r.status==='ok'))return{s:rows.every(r=>r.status==='ok')?'ok':'warn',rows,avail:true};
   return{s:rows.some(r=>r.status==='stock')?'warn':'bad',rows};
 }
-/* availability on a fixed base: 8 stores × 4 priority SKUs; no row (shown as No promo) counts as not available */
+/* availability: available cells / cells with a row (8 stores × 4 priority SKUs minus No promo cells); no row = no promo, left out of the base */
 function avail(wk){
   let n=0,ok=0,unrep=0;
-  for(const s of M.stores)for(const k of SKUS()){n++;const c=cellState(ptRows(wk,s,k));if(c.avail)ok++;if(c.s==='unk')unrep++}
-  return{n,ok,unrep,pct:ok/n*100};
+  for(const s of M.stores)for(const k of SKUS()){const c=cellState(ptRows(wk,s,k));if(c.s==='unk'){unrep++;continue}n++;if(c.avail)ok++}
+  return{n,ok,unrep,pct:n?ok/n*100:null};
 }
 /* one incentive per SKU: the value most stores report (never an average); a tie goes to the value nearest the median */
 function incentive(wk,sku){
@@ -349,13 +349,13 @@ function render(){renderHeader();if(ST.view==='overview'){renderKPIs();renderMat
 
 /* ===== OVERVIEW ===== */
 function renderKPIs(){
-  const wk=ST.wk,a=avail(wk),pw=prevWeek(wk),p=pw?avail(pw):null,d=p?a.pct-p.pct:null;
+  const wk=ST.wk,a=avail(wk),pw=prevWeek(wk),p=pw?avail(pw):null,d=p&&p.pct!=null&&a.pct!=null?a.pct-p.pct:null;
   const tr=d==null?'':'<span class="tr '+(d>0.05?'up':d<-0.05?'dn':'flat')+'">'+(d>0.05?'▲':d<-0.05?'▼':'●')+' '+fmtNum(Math.abs(Math.round(d*10)/10))+' pp vs '+pw+'</span>';
   const inc=SKUS().map(k=>{const r=incentive(wk,k);
     const tip=r&&r.others.length?' title="'+esc(r.n+' of '+r.total+' stores report this value. Different: '+r.others.map(e=>fmtNum(e[0])+' Kč ('+e[1].join(', ')+')').join('; '))+'"':'';
     return'<div class="inc"'+tip+'><div class="sku">'+k+'</div><div class="val'+(r?'':' none')+'">'+(r?fmtKc(r.v):'—')+'</div></div>'}).join('');
   $('metrics').innerHTML=
-   '<div class="metric"><span class="k">Product availability</span><b class="v">'+fmtPct(a.pct,0)+tr+'</b><small>'+a.ok+' of '+a.n+' (8 stores × 4 priority SKUs) available'+(a.unrep?'; '+a.unrep+' no promo':'')+'.</small></div>'+
+   '<div class="metric"><span class="k">Product availability</span><b class="v">'+fmtPct(a.pct,0)+tr+'</b><small>'+a.ok+' of '+a.n+' cells available'+(a.unrep?' · '+a.unrep+' no promo (not counted)':'')+'</small></div>'+
    '<div class="metric"><span class="k">Samsung incentive per priority SKU</span><div class="incs">'+inc+'</div></div>';
 }
 function cellTip(store,sku){
@@ -369,14 +369,14 @@ function renderMatrix(){
   const wk=ST.wk;
   let h='<thead><tr><th>Store</th>'+SKUS().map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>';
   for(const s of M.stores){const rep=reported(wk,s),href='#store/'+slug(s);
-    h+='<tr><td><a class="storelink" href="'+href+'">'+esc(short(s))+'</a>'+(rep?'':'<span class="natag">n/a</span>')+'</td>';
+    h+='<tr><td><a class="storelink" href="'+href+'">'+esc(short(s))+'</a>'+(rep?'':'<span class="natag">no promo</span>')+'</td>';
     for(const k of SKUS()){const c=cellState(ptRows(wk,s,k)),S=STATE[c.s];
       h+='<td><button class="cell '+S.cls+'" data-s="'+esc(s)+'" data-k="'+k+'" aria-label="'+esc(short(s)+' '+k+': '+S.label)+'">'+S.icon+'</button></td>'}
     h+='</tr>'}
   $('matrix').innerHTML=h+'</tbody>';
   const nr=M.stores.filter(s=>!reported(wk,s));
   $('cellDetail').innerHTML='Click a product cell to see the SKU, status and the store’s comment here.';
-  $('matrixSub').textContent='8 stores × 4 priority SKUs in '+wk+(nr.length?'. Not reported: '+nr.map(short).join(', ')+' (n/a)':'')+'.';
+  $('matrixSub').textContent='8 stores × 4 priority SKUs in '+wk+(nr.length?'. No promo: '+nr.map(short).join(', '):'')+'.';
 }
 function renderInsights(){
   const wk=ST.wk,gaps=[];
@@ -394,7 +394,7 @@ function renderInsights(){
       (it.note?'<p class="cz">„'+esc(it.note)+'“</p>':'<p class="none">No comment from the store.</p>')+'</div>'}
   h+='</div>';
   const nr=M.stores.filter(s=>!reported(wk,s));
-  if(nr.length)h+='<div class="block"><h3>Not reported in '+wk+'</h3><div class="line">'+nr.map(s=>'<a class="storelink" style="font-size:13px" href="#store/'+slug(s)+'">'+esc(short(s))+'</a>').join(', ')+'</div></div>';
+  if(nr.length)h+='<div class="block"><h3>No promo in '+wk+'</h3><div class="line">'+nr.map(s=>'<a class="storelink" style="font-size:13px" href="#store/'+slug(s)+'">'+esc(short(s))+'</a>').join(', ')+'</div></div>';
   $('insights').innerHTML=h;
 }
 
@@ -413,7 +413,7 @@ function renderStore(){
   const wk=ST.wk,s=ST.store,rows=M.recs.filter(o=>o.wk===wk&&o.store===s&&o.brand==='Samsung');
   const prio=SKUS().map(k=>{const c=cellState(ptRows(wk,s,k));return'<span class="chip '+({'s-ok':'ok','s-bad':'bad','s-warn':'warn','s-unk':'unk'})[STATE[c.s].cls]+'">'+STATE[c.s].icon+' '+k+'</span>'}).join('');
   let h='<div class="shead"><div><div class="eyebrow">Store by store · '+wk+' · Samsung</div><h2>'+esc(short(s))+'</h2><div class="tiny">GSCM '+esc(Object.keys(M.storeId).find(k=>M.storeId[k]===s))+'</div></div><div class="prio">'+prio+'</div></div>';
-  if(!rows.length){$('storeView').innerHTML=h+'<div class="panel empty">'+esc(short(s))+' did not report in '+wk+' (n/a).</div>';return}
+  if(!rows.length){$('storeView').innerHTML=h+'<div class="panel empty">'+esc(short(s))+': no promo in '+wk+'.</div>';return}
   rows.forEach(o=>o._grp=(o.pt?'Priority SKUs':'Other Samsung SKUs · '+catName(o.cat)));
   rows.sort((a,b)=>(a.pt?0:1)-(b.pt?0:1)||(a.pt?SKUS().indexOf(a.pt)-SKUS().indexOf(b.pt):0)||a.cat.localeCompare(b.cat)||a.key.localeCompare(b.key));
   const cols=[['SKU'],['Placement'],['Status'],['Original price',1],['Discount price',1],['Discount %',1],['Incentive (CZK)',1],['Store comment']];
