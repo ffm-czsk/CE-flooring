@@ -154,7 +154,7 @@ td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
 <div class="main">
 <section class="panel"><h2>Priority model availability</h2>
 <div class="sub" id="matrixSub"></div>
-<div class="fill"><table id="matrix"></table><div class="legend"><span><i class="dot s-ok"></i>Available</span><span><i class="dot s-bad"></i>Not on display</span><span><i class="dot s-warn"></i>Stock only</span><span><i class="dot s-unk"></i>Not reported (n/a)</span><span class="tiny" style="font-weight:400">Store name opens its detail · click a cell for the reason</span></div><div class="detailbox" id="cellDetail"></div></div>
+<div class="fill"><table id="matrix"></table><div class="legend"><span><i class="dot s-ok"></i>Available</span><span><i class="dot s-bad"></i>Not on display</span><span><i class="dot s-warn"></i>Stock only</span><span><i class="dot s-unk"></i>No promo</span><span class="tiny" style="font-weight:400">Store name opens its detail · click a cell for the reason</span></div><div class="detailbox" id="cellDetail"></div></div>
 </section>
 <aside class="panel sig"><h2>What matters this week</h2>
 <div class="sub">Why priority SKUs are missing, in the stores’ own words</div>
@@ -293,7 +293,7 @@ function buildModel(D){
 
 /* ===== ANALYTICS ===== */
 const STATE={ok:{cls:'s-ok',label:'Available',icon:'✓'},bad:{cls:'s-bad',label:'Not on display',icon:'✕'},
-  warn:{cls:'s-warn',label:'Stock only',icon:'!'},unk:{cls:'s-unk',label:'Not reported (n/a)',icon:'–'}};
+  warn:{cls:'s-warn',label:'Stock only',icon:'!'},unk:{cls:'s-unk',label:'No promo',icon:'–'}};
 const ROWSTAT={ok:'Available',na:'Not on display',blank:'Not on display',stock:'Stock only, not on display'};
 const STATUSCHIP={ok:'<span class="chip ok">Available</span>',na:'<span class="chip bad">Not on display</span>',blank:'<span class="chip bad">Not on display</span>',stock:'<span class="chip warn">Stock only</span>'};
 const SKUS=()=>CONFIG.prioritySkus.map(p=>p.sku);
@@ -307,7 +307,7 @@ function cellState(rows){
   if(rows.some(r=>r.status==='ok'))return{s:rows.every(r=>r.status==='ok')?'ok':'warn',rows,avail:true};
   return{s:rows.some(r=>r.status==='stock')?'warn':'bad',rows};
 }
-/* availability on a fixed base: 8 stores × 4 priority SKUs; not reported counts as not available */
+/* availability on a fixed base: 8 stores × 4 priority SKUs; no row (shown as No promo) counts as not available */
 function avail(wk){
   let n=0,ok=0,unrep=0;
   for(const s of M.stores)for(const k of SKUS()){n++;const c=cellState(ptRows(wk,s,k));if(c.avail)ok++;if(c.s==='unk')unrep++}
@@ -355,13 +355,13 @@ function renderKPIs(){
     const tip=r&&r.others.length?' title="'+esc(r.n+' of '+r.total+' stores report this value. Different: '+r.others.map(e=>fmtNum(e[0])+' Kč ('+e[1].join(', ')+')').join('; '))+'"':'';
     return'<div class="inc"'+tip+'><div class="sku">'+k+'</div><div class="val'+(r?'':' none')+'">'+(r?fmtKc(r.v):'—')+'</div></div>'}).join('');
   $('metrics').innerHTML=
-   '<div class="metric"><span class="k">Product availability</span><b class="v">'+fmtPct(a.pct,0)+tr+'</b><small>'+a.ok+' of '+a.n+' (8 stores × 4 priority SKUs) available'+(a.unrep?'; '+a.unrep+' not reported':'')+'.</small></div>'+
+   '<div class="metric"><span class="k">Product availability</span><b class="v">'+fmtPct(a.pct,0)+tr+'</b><small>'+a.ok+' of '+a.n+' (8 stores × 4 priority SKUs) available'+(a.unrep?'; '+a.unrep+' no promo':'')+'.</small></div>'+
    '<div class="metric"><span class="k">Samsung incentive per priority SKU</span><div class="incs">'+inc+'</div></div>';
 }
 function cellTip(store,sku){
   const wk=ST.wk,c=cellState(ptRows(wk,store,sku));
   let h='<b>'+esc(short(store))+' · '+sku+'</b> · '+wk+' · '+STATE[c.s].label;
-  if(!c.rows.length)return h+'<div class="vr">No row for this store and SKU in '+wk+'.</div>';
+  if(!c.rows.length)return h+'<div class="vr">No row for this store and SKU in '+wk+': no promo.</div>';
   for(const r of c.rows)h+='<div class="vr">'+esc(r.sku)+' ['+esc(r.typ||'—')+'] · '+ROWSTAT[r.status]+(r.status==='ok'?' · '+fmtKc(r.act||r.orig)+(r.inc!=null?' · incentive '+fmtKc(r.inc):''):'')+(r.note?'<br><span class="cz">„'+esc(r.note)+'“</span>':'')+'</div>';
   return h;
 }

@@ -45,7 +45,7 @@ Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen z�
 - **4 prioritní SKU** (sloupce matice, v tomto pořadí): RB38C776ASREF, RB34C603CB1EF (počítá se i RB34C603CB1),
   WW90DG6U25LBU4, DV90DG6845LBU4. Překlep WW90DGU85LKU4 = WW90DG6U85LKU4.
 - **Stavy:** B/MB s aspoň jedním číslem = Available ✓; „Stock“ = Stock only ! (má přednost i před cenami);
-  „N/A“ nebo prázdné/x bez čísel = **Not on display** ✕ (N/A a Not present jsou sloučené); žádný řádek = n/a (šedá).
+  „N/A“ nebo prázdné/x bez čísel = **Not on display** ✕ (N/A a Not present jsou sloučené); žádný řádek = **No promo** – (šedá; prázdný řádek znamená, že v prodejně neproběhlo promo; do availability se počítá jako nedostupné). Prodejna bez jediného řádku v týdnu se dál označuje „Not reported“ / n/a.
   Komentář se hledá i ve sloupci ceny nebo B/MB, když ho tam prodejna napíše.
 - **Product availability** = dostupné buňky / 32 (8 × 4) každý týden, nereportovaná prodejna = nedostupná;
   srovnání s předchozím týdnem v p. b.

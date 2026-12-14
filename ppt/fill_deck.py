@@ -16,7 +16,7 @@ from pptx.oxml.ns import qn
 
 # state -> (matrix icon, table label, fill, text colour); same tones as the web page
 ST = {"ok": ("✓", "✓ Available", "123C34", "5CE1B2"), "bad": ("✕", "✕ Not on display", "4A252B", "FF8E93"),
-      "warn": ("!", "! Stock only", "453A20", "F9C76D"), "unk": ("–", "– Not reported", "283246", "9BAAC0")}
+      "warn": ("!", "! Stock only", "453A20", "F9C76D"), "unk": ("–", "– No promo", "283246", "9BAAC0")}
 LOGOS = ("assets/samsung.png", "assets/cheil.png")
 
 
