@@ -34,14 +34,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Gate (Monday 12:00 Prague, once per day)
+      - name: Gate (only Monday from 12:00 Prague, once)
         id: gate
+        # Scheduled runs build only on Monday (Prague) at or after 12:00, and only if there was no build
+        # yet since 12:00 that day. A late slot that GitHub starts on Tuesday is skipped. A manual or push
+        # build on Monday morning does not block the 12:00 build.
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          H=$(TZ=Europe/Prague date +%H); TODAY=$(TZ=Europe/Prague date +%F)
-          LAST=$(cut -c1-10 last_run.txt 2>/dev/null || true)
-          if [ $((10#$H)) -ge 12 ] && [ "$LAST" != "$TODAY" ]; then echo "go=true" >> "$GITHUB_OUTPUT"
-          else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipped: Prague hour $H, last run $LAST"; fi
+          DOW=$(TZ=Europe/Prague date +%u); H=$(TZ=Europe/Prague date +%H); TODAY=$(TZ=Europe/Prague date +%F)
+          LAST=$(cut -c1-10 last_run.txt 2>/dev/null || true); LAST_H=$(cut -c12-13 last_run.txt 2>/dev/null || true)
+          DONE=false
+          if [ "$LAST" = "$TODAY" ] && [ -n "$LAST_H" ] && [ $((10#$LAST_H)) -ge 12 ]; then DONE=true; fi
+          if [ "$DOW" = "1" ] && [ $((10#$H)) -ge 12 ] && [ "$DONE" = "false" ]; then echo "go=true" >> "$GITHUB_OUTPUT"
+          else echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipped: Prague day $DOW, hour $H, last run $(cat last_run.txt 2>/dev/null)"; fi
 
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.go == 'true'

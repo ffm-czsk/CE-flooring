@@ -27,7 +27,8 @@ Uživatel píše česky; rozhraní stránek je anglicky, komentáře prodejen z�
   TV = `PAGE_PASSWORD_TV` (když chybí, použije se `PAGE_PASSWORD`); mapování je `password_env` v `reports.json`. Bez hesla build v Actions skončí chybou.
 - **Nasazení:** `.github/workflows/update.yml` → GitHub Pages. Spouští se:
   - každé pondělí od 12:00 Praha (několik záložních cron slotů, protože GitHub plánované běhy občas vynechá;
-    krok „gate“ pustí jen první běh po 12:00 a jen jednou za den podle `last_run.txt`),
+    krok „gate“ pustí plánovaný běh jen v pondělí od 12:00 a jen jednou, podle `last_run.txt`; opožděný slot
+    v úterý se přeskočí a ruční/push build v pondělí dopoledne pondělní obnovu ve 12:00 neblokuje),
   - ručně tlačítkem **↻ Refresh data now** na stránce (volá `workflow_dispatch` tokenem ze secretu `DISPATCH_TOKEN`,
     který je jen uvnitř zašifrovaných dat; fine-grained PAT, jen tento repozitář, Actions: Read and write),
   - ručně v GitHubu: Actions → Update CE Flooring → Run workflow,
